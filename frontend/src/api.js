@@ -64,10 +64,44 @@ export function createLesson(payload) {
   });
 }
 
+export function getLessons(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  return request(`/lessons${query ? `?${query}` : ""}`);
+}
+
+export function updateLessonStatus(id, status) {
+  return request(`/lessons/${id}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status })
+  });
+}
+
 export function getLeaderboard() {
   return request("/leaderboard");
 }
 
 export function getModeratorOverview() {
   return request("/moderator/overview");
+}
+
+export function getAnnouncements() {
+  return request("/announcements");
+}
+
+export function createAnnouncement(payload) {
+  return request("/announcements", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+}
+
+export function getFeedbacks() {
+  return request("/feedbacks");
+}
+
+export function addCustomPoints(ambassadorId, points) {
+  return request(`/ambassadors/${ambassadorId}/custom-points`, {
+    method: "POST",
+    body: JSON.stringify({ points })
+  });
 }

@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { LessonPostForm } from "./LessonPostForm";
-import { getAmbassadors, getLeaderboard } from "../../api";
+import { getAmbassadors, getLeaderboard, getLessons } from "../../api";
 
 export function AmbassadorHome({ user, refreshToken, onLessonSubmitted, view = "profile" }) {
   const [ambassadors, setAmbassadors] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
+  const [lessons, setLessons] = useState([]);
 
   useEffect(() => {
     async function load() {
@@ -18,6 +19,7 @@ export function AmbassadorHome({ user, refreshToken, onLessonSubmitted, view = "
     load().catch(() => {
       setAmbassadors([]);
       setLeaderboard([]);
+      setLessons([]);
     });
   }, [refreshToken]);
 
@@ -34,19 +36,29 @@ export function AmbassadorHome({ user, refreshToken, onLessonSubmitted, view = "
     return leaderboard.find((row) => row.id === ambassador.id) || null;
   }, [leaderboard, ambassador]);
 
-  return (
-    view === "lesson" ? (
+  useEffect(() => {
+    if (!ambassador?.id) {
+      return;
+    }
+    getLessons({ ambassadorId: ambassador.id })
+      .then((payload) => setLessons(payload.lessons))
+      .catch(() => setLessons([]));
+  }, [ambassador?.id, refreshToken]);
+
+  if (view === "lesson") {
+    return (
       <section className="card">
         <h2>Post a lesson</h2>
         <p className="muted">
           After each lesson, submit the details for moderator approval.
         </p>
-        <LessonPostForm
-          ambassadorId={ambassador?.id}
-          onSubmitted={onLessonSubmitted}
-        />
+        <LessonPostForm ambassadorId={ambassador?.id} onSubmitted={onLessonSubmitted} />
       </section>
-    ) : (
+    );
+  }
+
+  return (
+    <div className="grid two-columns">
       <section className="card">
         <h2>My profile</h2>
         <p className="muted">
@@ -67,13 +79,49 @@ export function AmbassadorHome({ user, refreshToken, onLessonSubmitted, view = "
           </div>
           <div>
             <span className="stat-label">Leaderboard place</span>
-            <span className="stat-value">
-              {rankingRow ? `#${rankingRow.rank}` : "-"}
-            </span>
+            <span className="stat-value">{rankingRow ? `#${rankingRow.rank}` : "-"}</span>
           </div>
         </div>
       </section>
-    )
+
+      <section className="card">
+        <h2>My lessons</h2>
+        <p className="muted">All posted lessons and current status.</p>
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Theme</th>
+                <th>Students</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lessons.map((lesson) => (
+                <tr key={lesson.id}>
+                  <td>{lesson.date}</td>
+                  <td>{lesson.theme}</td>
+                  <td>{lesson.studentCount}</td>
+                  <td>
+                    <span className={`status-pill ${lesson.status}`}>{lesson.status}</span>
+                  </td>
+                </tr>
+              ))}
+              {lessons.length === 0 && (
+                <tr>
+                  <td colSpan={4}>
+                    <div className="empty-state compact">
+                      <p>No lessons posted yet.</p>
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   );
 }
 

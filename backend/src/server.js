@@ -39,7 +39,8 @@ function createDefaultDb() {
     ambassadors: [],
     teams: [...baseTeams],
     lessons: [],
-    notifications: [],
+    announcements: [],
+    feedbacks: [],
     moderators: []
   };
 }
@@ -62,6 +63,7 @@ function seedBotAmbassadors(db) {
       bio: "Financial literacy workshop ambassador.",
       school: "Vilnius Lyceum",
       city: "Vilnius",
+      customPoints: 0,
       isBot: true,
       createdAt: new Date().toISOString()
     },
@@ -73,6 +75,7 @@ function seedBotAmbassadors(db) {
       bio: "Career and entrepreneurship lessons.",
       school: "Kaunas Gymnasium",
       city: "Kaunas",
+      customPoints: 0,
       isBot: true,
       createdAt: new Date().toISOString()
     },
@@ -84,6 +87,7 @@ function seedBotAmbassadors(db) {
       bio: "Practical budgeting and savings mentor.",
       school: "Klaipeda School",
       city: "Klaipeda",
+      customPoints: 0,
       isBot: true,
       createdAt: new Date().toISOString()
     },
@@ -95,6 +99,7 @@ function seedBotAmbassadors(db) {
       bio: "Youth banking awareness advocate.",
       school: "Panevezys School",
       city: "Panevezys",
+      customPoints: 0,
       isBot: true,
       createdAt: new Date().toISOString()
     }
@@ -139,7 +144,47 @@ function seedBotAmbassadors(db) {
       socialLink: "",
       facebookLink: "",
       reflection: "Roleplay format worked well.",
-      status: "approved",
+      status: "pending",
+      createdAt: new Date().toISOString()
+    },
+    {
+      id: generateId("lesson"),
+      ambassadorId: bots[2].id,
+      date: "2026-03-27",
+      studentCount: 22,
+      theme: "Saving habits",
+      photo: "",
+      socialLink: "",
+      facebookLink: "",
+      reflection: "Needs clearer structure next time.",
+      status: "rejected",
+      createdAt: new Date().toISOString()
+    }
+  ];
+
+  db.announcements = [
+    {
+      id: generateId("ann"),
+      title: "Welcome to Spring Programme",
+      content: "Please keep posting lessons weekly and share social links where possible.",
+      createdAt: new Date().toISOString(),
+      createdBy: "moderator@seb.local"
+    }
+  ];
+
+  db.feedbacks = [
+    {
+      id: generateId("fb"),
+      ambassadorId: bots[0].id,
+      rating: 5,
+      comment: "Very engaging and practical lesson.",
+      createdAt: new Date().toISOString()
+    },
+    {
+      id: generateId("fb"),
+      ambassadorId: bots[1].id,
+      rating: 4,
+      comment: "Clear examples, students asked good questions.",
       createdAt: new Date().toISOString()
     }
   ];
@@ -196,6 +241,7 @@ function computeLeaderboard() {
     let socialBonus = 0;
     let facebookBonus = 0;
     let lessonBaseMeters = 0;
+    const customPoints = Number(ambassador.customPoints || 0);
 
     lessons.forEach((lesson, index) => {
       const lessonMeters = index === 0 ? 1000 : 500;
@@ -216,6 +262,8 @@ function computeLeaderboard() {
       }
     });
 
+    meters += customPoints;
+
     return {
       ...ambassador,
       meters,
@@ -224,7 +272,8 @@ function computeLeaderboard() {
         lessonBaseMeters,
         photoBonus,
         socialBonus,
-        facebookBonus
+        facebookBonus,
+        customPoints
       }
     };
   });
@@ -290,6 +339,7 @@ app.post("/api/ambassadors/ensure", (req, res) => {
       bio: "",
       school: "",
       city: "",
+      customPoints: 0,
       isBot: false,
       createdAt: new Date().toISOString()
     };
@@ -308,6 +358,7 @@ app.post("/api/ambassadors", (req, res) => {
     bio = "",
     school = "",
     city = "",
+    customPoints = 0,
     isBot = true
   } = req.body;
 
@@ -332,6 +383,7 @@ app.post("/api/ambassadors", (req, res) => {
     bio,
     school,
     city,
+    customPoints: Number(customPoints) || 0,
     isBot: Boolean(isBot),
     createdAt: new Date().toISOString()
   };
@@ -373,6 +425,20 @@ app.delete("/api/ambassadors/:id", (req, res) => {
   res.status(204).send();
 });
 
+app.post("/api/ambassadors/:id/custom-points", (req, res) => {
+  const ambassador = db.ambassadors.find((item) => item.id === req.params.id);
+  if (!ambassador) {
+    return res.status(404).json({ message: "Ambassador not found" });
+  }
+  const points = Number(req.body.points);
+  if (!Number.isFinite(points)) {
+    return res.status(400).json({ message: "Valid points value is required" });
+  }
+  ambassador.customPoints = Number(ambassador.customPoints || 0) + points;
+  saveDb();
+  return res.json({ ambassador });
+});
+
 app.post("/api/lessons", (req, res) => {
   const {
     ambassadorId,
@@ -404,7 +470,7 @@ app.post("/api/lessons", (req, res) => {
     socialLink,
     facebookLink,
     reflection,
-    status: "approved",
+    status: "pending",
     createdAt: new Date().toISOString()
   };
 
@@ -413,24 +479,84 @@ app.post("/api/lessons", (req, res) => {
   res.status(201).json({ lesson });
 });
 
+app.get("/api/lessons", (req, res) => {
+  const { ambassadorId, status } = req.query;
+  let lessons = [...db.lessons];
+  if (ambassadorId) {
+    lessons = lessons.filter((lesson) => lesson.ambassadorId === ambassadorId);
+  }
+  if (status) {
+    lessons = lessons.filter((lesson) => lesson.status === status);
+  }
+  const byAmbassadorId = new Map(db.ambassadors.map((item) => [item.id, item]));
+  const mapped = lessons
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .map((lesson) => ({
+      ...lesson,
+      ambassadorName: byAmbassadorId.get(lesson.ambassadorId)?.fullName || "Unknown"
+    }));
+  return res.json({ lessons: mapped });
+});
+
+app.patch("/api/lessons/:id/status", (req, res) => {
+  const lesson = db.lessons.find((item) => item.id === req.params.id);
+  if (!lesson) {
+    return res.status(404).json({ message: "Lesson not found" });
+  }
+  const status = req.body.status;
+  if (!["approved", "pending", "rejected"].includes(status)) {
+    return res.status(400).json({ message: "Invalid status" });
+  }
+  lesson.status = status;
+  saveDb();
+  return res.json({ lesson });
+});
+
+app.get("/api/announcements", (req, res) => {
+  const announcements = [...db.announcements].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+  res.json({ announcements });
+});
+
+app.post("/api/announcements", (req, res) => {
+  const { title, content, createdBy = "moderator" } = req.body;
+  if (!title || !content) {
+    return res.status(400).json({ message: "title and content are required" });
+  }
+  const announcement = {
+    id: generateId("ann"),
+    title,
+    content,
+    createdBy,
+    createdAt: new Date().toISOString()
+  };
+  db.announcements.push(announcement);
+  saveDb();
+  res.status(201).json({ announcement });
+});
+
+app.get("/api/feedbacks", (req, res) => {
+  const byAmbassadorId = new Map(db.ambassadors.map((item) => [item.id, item]));
+  const feedbacks = [...db.feedbacks]
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .map((feedback) => ({
+      ...feedback,
+      ambassadorName: byAmbassadorId.get(feedback.ambassadorId)?.fullName || "Unknown"
+    }));
+  res.json({ feedbacks });
+});
+
 app.get("/api/leaderboard", (req, res) => {
   res.json(computeLeaderboard());
 });
 
 app.get("/api/moderator/overview", (req, res) => {
   const pendingLessons = db.lessons.filter((lesson) => lesson.status === "pending").length;
-  const approvedLessons = db.lessons.filter((lesson) => lesson.status === "approved").length;
-  const totalAmbassadors = db.ambassadors.length;
-  const botAmbassadors = db.ambassadors.filter((ambassador) => ambassador.isBot).length;
-  const leaderboard = computeLeaderboard();
-  const topAmbassador = leaderboard.ambassadors[0] || null;
-
+  const allLessons = db.lessons.length;
   res.json({
     pendingLessons,
-    approvedLessons,
-    totalAmbassadors,
-    botAmbassadors,
-    topAmbassador
+    allLessons
   });
 });
 

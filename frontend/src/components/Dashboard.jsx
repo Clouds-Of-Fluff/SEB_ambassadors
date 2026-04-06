@@ -5,6 +5,7 @@ import { Settings } from "./settings/Settings";
 import { AmbassadorsTab } from "./moderator/AmbassadorsTab";
 import { Leaderboard } from "./Leaderboard";
 import { ensureAmbassador } from "../api";
+import { Announcements } from "./Announcements";
 
 export function Dashboard({ user, language, onLanguageChange }) {
   const [tab, setTab] = useState("home");
@@ -73,10 +74,10 @@ export function Dashboard({ user, language, onLanguageChange }) {
             </button>
           )}
           <button
-            className={tab === "notifications" ? "nav-item active" : "nav-item"}
-            onClick={() => setTab("notifications")}
+            className={tab === "announcements" ? "nav-item active" : "nav-item"}
+            onClick={() => setTab("announcements")}
           >
-            Notifications
+            Announcements
           </button>
           <button
             className={tab === "settings" ? "nav-item active" : "nav-item"}
@@ -89,7 +90,7 @@ export function Dashboard({ user, language, onLanguageChange }) {
       <main className="main-content">
         {tab === "home" && (
           isModerator ? (
-            <ModeratorHome refreshToken={refreshToken} />
+            <ModeratorHome refreshToken={refreshToken} onDataChanged={triggerRefresh} />
           ) : (
             <AmbassadorHome
               user={user}
@@ -113,11 +114,13 @@ export function Dashboard({ user, language, onLanguageChange }) {
         {tab === "ambassadors" && isModerator && (
           <AmbassadorsTab onDataChanged={triggerRefresh} />
         )}
-        {tab === "notifications" && (
-          <div className="card">
-            <h2>Notifications</h2>
-            <p>All post approvals, rejections and announcements will appear here.</p>
-          </div>
+        {tab === "announcements" && (
+          <Announcements
+            isModerator={isModerator}
+            user={user}
+            refreshToken={refreshToken}
+            onDataChanged={triggerRefresh}
+          />
         )}
         {tab === "settings" && (
           <Settings language={language} onLanguageChange={onLanguageChange} />

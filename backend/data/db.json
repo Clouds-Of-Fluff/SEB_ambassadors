@@ -53,7 +53,8 @@
       "school": "",
       "city": "",
       "isBot": false,
-      "createdAt": "2026-04-06T08:55:24.343Z"
+      "createdAt": "2026-04-06T08:55:24.343Z",
+      "customPoints": 100
     }
   ],
   "teams": [
@@ -114,8 +115,23 @@
       "reflection": "good",
       "status": "approved",
       "createdAt": "2026-04-06T12:02:53.807Z"
+    },
+    {
+      "id": "lesson_1775479327447_81782",
+      "ambassadorId": "amb_1775465724343_35849",
+      "date": "2026-04-06",
+      "studentCount": 12,
+      "theme": "Taupymas",
+      "photo": "",
+      "socialLink": "",
+      "facebookLink": "",
+      "reflection": "Good",
+      "status": "pending",
+      "createdAt": "2026-04-06T12:42:07.447Z"
     }
   ],
-  "notifications": [],
-  "moderators": []
+  "announcements": [],
+  "feedbacks": [],
+  "moderators": [],
+  "notifications": []
 }
