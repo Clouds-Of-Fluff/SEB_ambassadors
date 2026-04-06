@@ -35,6 +35,10 @@ export function Login({ onLogin, language, onLanguageChange }) {
 
   return (
     <div className="auth-layout">
+      <section className="auth-hero">
+        <p className="hero-kicker">SEB Ambassadors Connect</p>
+        <h2>Post lessons, track impact, and manage ambassador teams in one place.</h2>
+      </section>
       <div className="auth-card">
         <header className="auth-header">
           <div className="logo-circle">SEB</div>

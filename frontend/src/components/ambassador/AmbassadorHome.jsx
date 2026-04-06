@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { LessonPostForm } from "./LessonPostForm";
 import { getAmbassadors, getLeaderboard } from "../../api";
 
-export function AmbassadorHome({ user, refreshToken, onLessonSubmitted }) {
+export function AmbassadorHome({ user, refreshToken, onLessonSubmitted, view = "profile" }) {
   const [ambassadors, setAmbassadors] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
 
@@ -35,7 +35,18 @@ export function AmbassadorHome({ user, refreshToken, onLessonSubmitted }) {
   }, [leaderboard, ambassador]);
 
   return (
-    <div className="grid two-columns">
+    view === "lesson" ? (
+      <section className="card">
+        <h2>Post a lesson</h2>
+        <p className="muted">
+          After each lesson, submit the details for moderator approval.
+        </p>
+        <LessonPostForm
+          ambassadorId={ambassador?.id}
+          onSubmitted={onLessonSubmitted}
+        />
+      </section>
+    ) : (
       <section className="card">
         <h2>My profile</h2>
         <p className="muted">
@@ -62,17 +73,7 @@ export function AmbassadorHome({ user, refreshToken, onLessonSubmitted }) {
           </div>
         </div>
       </section>
-      <section className="card">
-        <h2>Post a lesson</h2>
-        <p className="muted">
-          After each lesson, submit the details for moderator approval.
-        </p>
-        <LessonPostForm
-          ambassadorId={ambassador?.id}
-          onSubmitted={onLessonSubmitted}
-        />
-      </section>
-    </div>
+    )
   );
 }
 

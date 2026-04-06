@@ -10,7 +10,25 @@ const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
 const dataDir = path.join(__dirname, "..", "data");
 const dataFile = path.join(dataDir, "db.json");
 
-app.use(cors({ origin: FRONTEND_ORIGIN, credentials: true }));
+const allowedOrigins = [FRONTEND_ORIGIN, "http://localhost:5173", "http://localhost:5174"];
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) {
+        return callback(null, true);
+      }
+      const isAllowed =
+        allowedOrigins.includes(origin) ||
+        /^http:\/\/localhost:\d+$/.test(origin) ||
+        /^http:\/\/127\.0\.0\.1:\d+$/.test(origin);
+      if (isAllowed) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true
+  })
+);
 app.use(express.json());
 app.use(cookieParser());
 
@@ -19,7 +37,7 @@ const baseTeams = ["Team Green", "Team Forest", "Team Future", "Team Impact"];
 function createDefaultDb() {
   return {
     ambassadors: [],
-    teams: baseTeams,
+    teams: [...baseTeams],
     lessons: [],
     notifications: [],
     moderators: []
@@ -147,8 +165,11 @@ function ensureDataStore() {
       ...createDefaultDb(),
       ...parsed
     };
+    const hadAmbassadors = Array.isArray(merged.ambassadors) && merged.ambassadors.length > 0;
     const seeded = seedBotAmbassadors(merged);
-    fs.writeFileSync(dataFile, JSON.stringify(seeded, null, 2), "utf-8");
+    if (!hadAmbassadors) {
+      fs.writeFileSync(dataFile, JSON.stringify(seeded, null, 2), "utf-8");
+    }
     return seeded;
   } catch (error) {
     const seeded = seedBotAmbassadors(createDefaultDb());

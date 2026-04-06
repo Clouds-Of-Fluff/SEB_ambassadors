@@ -101,6 +101,19 @@
       "reflection": "Roleplay format worked well.",
       "status": "approved",
       "createdAt": "2026-04-06T08:54:02.528Z"
+    },
+    {
+      "id": "lesson_1775476973807_20856",
+      "ambassadorId": "amb_1775465724343_35849",
+      "date": "2026-04-06",
+      "studentCount": 24,
+      "theme": "Investavimas",
+      "photo": "",
+      "socialLink": "",
+      "facebookLink": "",
+      "reflection": "good",
+      "status": "approved",
+      "createdAt": "2026-04-06T12:02:53.807Z"
     }
   ],
   "notifications": [],

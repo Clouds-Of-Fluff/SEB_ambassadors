@@ -24,7 +24,17 @@ export function Dashboard({ user, language, onLanguageChange }) {
   }, [isModerator, user.email, triggerRefresh]);
 
   return (
-    <div className="app-shell">
+    <div className="app-page">
+      <header className="top-header">
+        <div className="top-brand">
+          <div className="logo-circle">SEB</div>
+          <div>
+            <h1>SEB Ambassadors Connect</h1>
+            <p>{isModerator ? "Moderator workspace" : "Ambassador workspace"}</p>
+          </div>
+        </div>
+      </header>
+      <div className="app-shell">
       <aside className="sidebar">
         <div className="sidebar-header">
           <div className="logo-circle">SEB</div>
@@ -40,6 +50,14 @@ export function Dashboard({ user, language, onLanguageChange }) {
           >
             {isModerator ? "Moderation" : "My profile"}
           </button>
+          {!isModerator && (
+            <button
+              className={tab === "post-lesson" ? "nav-item active" : "nav-item"}
+              onClick={() => setTab("post-lesson")}
+            >
+              Post a lesson
+            </button>
+          )}
           <button
             className={tab === "leaderboard" ? "nav-item active" : "nav-item"}
             onClick={() => setTab("leaderboard")}
@@ -77,8 +95,17 @@ export function Dashboard({ user, language, onLanguageChange }) {
               user={user}
               refreshToken={refreshToken}
               onLessonSubmitted={triggerRefresh}
+              view="profile"
             />
           )
+        )}
+        {tab === "post-lesson" && !isModerator && (
+          <AmbassadorHome
+            user={user}
+            refreshToken={refreshToken}
+            onLessonSubmitted={triggerRefresh}
+            view="lesson"
+          />
         )}
         {tab === "leaderboard" && (
           <Leaderboard refreshToken={refreshToken} />
@@ -96,6 +123,7 @@ export function Dashboard({ user, language, onLanguageChange }) {
           <Settings language={language} onLanguageChange={onLanguageChange} />
         )}
       </main>
+      </div>
     </div>
   );
 }

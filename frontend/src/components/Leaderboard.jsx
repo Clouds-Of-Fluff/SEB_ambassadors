@@ -42,13 +42,13 @@ export function Leaderboard({ refreshToken }) {
   }
 
   return (
-    <div className="grid two-columns">
+    <div className="leaderboard-layout">
       <section className="card">
         <h2>Individual leaderboard</h2>
         <p className="muted">
           First lesson: 1000m, each additional lesson: 500m, plus media bonuses.
         </p>
-        <div className="table-wrap">
+        <div className="table-wrap no-scroll">
           <table className="data-table">
             <thead>
               <tr>
@@ -82,7 +82,7 @@ export function Leaderboard({ refreshToken }) {
       <section className="card">
         <h2>Team leaderboard</h2>
         <p className="muted">Total meters by team based on member lesson results.</p>
-        <div className="table-wrap">
+        <div className="table-wrap no-scroll">
           <table className="data-table">
             <thead>
               <tr>
@@ -104,19 +104,6 @@ export function Leaderboard({ refreshToken }) {
             </tbody>
           </table>
         </div>
-
-        <h3>Meter breakdown</h3>
-        {data.ambassadors.slice(0, 3).map((ambassador) => (
-          <div key={ambassador.id} className="breakdown-card">
-            <strong>{ambassador.fullName}</strong>
-            <div className="pill-row">
-              <span className="pill neutral">Lesson base {ambassador.breakdown.lessonBaseMeters}m</span>
-              <span className="pill neutral">Photo +{ambassador.breakdown.photoBonus}m</span>
-              <span className="pill neutral">Social +{ambassador.breakdown.socialBonus}m</span>
-              <span className="pill neutral">Facebook +{ambassador.breakdown.facebookBonus}m</span>
-            </div>
-          </div>
-        ))}
       </section>
     </div>
   );
