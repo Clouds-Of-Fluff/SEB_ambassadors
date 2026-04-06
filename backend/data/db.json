@@ -1,0 +1,108 @@
+{
+  "ambassadors": [
+    {
+      "id": "amb_1775465642527_50460",
+      "fullName": "Austeja V.",
+      "email": "bot.austeja@seb.local",
+      "team": "Team Green",
+      "bio": "Financial literacy workshop ambassador.",
+      "school": "Vilnius Lyceum",
+      "city": "Vilnius",
+      "isBot": true,
+      "createdAt": "2026-04-06T08:54:02.527Z"
+    },
+    {
+      "id": "amb_1775465642528_60571",
+      "fullName": "Mantas K.",
+      "email": "bot.mantas@seb.local",
+      "team": "Team Forest",
+      "bio": "Career and entrepreneurship lessons.",
+      "school": "Kaunas Gymnasium",
+      "city": "Kaunas",
+      "isBot": true,
+      "createdAt": "2026-04-06T08:54:02.528Z"
+    },
+    {
+      "id": "amb_1775465642528_3073",
+      "fullName": "Egle P.",
+      "email": "bot.egle@seb.local",
+      "team": "Team Future",
+      "bio": "Practical budgeting and savings mentor.",
+      "school": "Klaipeda School",
+      "city": "Klaipeda",
+      "isBot": true,
+      "createdAt": "2026-04-06T08:54:02.528Z"
+    },
+    {
+      "id": "amb_1775465642528_59615",
+      "fullName": "Dominykas R.",
+      "email": "bot.dominykas@seb.local",
+      "team": "Team Impact",
+      "bio": "Youth banking awareness advocate.",
+      "school": "Panevezys School",
+      "city": "Panevezys",
+      "isBot": true,
+      "createdAt": "2026-04-06T08:54:02.528Z"
+    },
+    {
+      "id": "amb_1775465724343_35849",
+      "fullName": "leja.volodkaite",
+      "email": "leja.volodkaite@gmail.com",
+      "team": "Team Green",
+      "bio": "",
+      "school": "",
+      "city": "",
+      "isBot": false,
+      "createdAt": "2026-04-06T08:55:24.343Z"
+    }
+  ],
+  "teams": [
+    "Team Green",
+    "Team Forest",
+    "Team Future",
+    "Team Impact"
+  ],
+  "lessons": [
+    {
+      "id": "lesson_1775465642528_68518",
+      "ambassadorId": "amb_1775465642527_50460",
+      "date": "2026-03-20",
+      "studentCount": 27,
+      "theme": "Financial literacy basics",
+      "photo": "demo-photo.jpg",
+      "socialLink": "https://instagram.com/example",
+      "facebookLink": "https://facebook.com/groups/example",
+      "reflection": "Great engagement from students.",
+      "status": "approved",
+      "createdAt": "2026-04-06T08:54:02.528Z"
+    },
+    {
+      "id": "lesson_1775465642528_18533",
+      "ambassadorId": "amb_1775465642528_60571",
+      "date": "2026-03-24",
+      "studentCount": 21,
+      "theme": "Career planning",
+      "photo": "",
+      "socialLink": "https://linkedin.com/posts/example",
+      "facebookLink": "",
+      "reflection": "Good Q&A participation.",
+      "status": "approved",
+      "createdAt": "2026-04-06T08:54:02.528Z"
+    },
+    {
+      "id": "lesson_1775465642528_7161",
+      "ambassadorId": "amb_1775465642528_60571",
+      "date": "2026-03-28",
+      "studentCount": 24,
+      "theme": "Interview skills",
+      "photo": "interview-photo.jpg",
+      "socialLink": "",
+      "facebookLink": "",
+      "reflection": "Roleplay format worked well.",
+      "status": "approved",
+      "createdAt": "2026-04-06T08:54:02.528Z"
+    }
+  ],
+  "notifications": [],
+  "moderators": []
+}
